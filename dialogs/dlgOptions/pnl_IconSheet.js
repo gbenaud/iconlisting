@@ -21,18 +21,10 @@ function getSVGlist(path) {
 
     var folder = app.filesystem.getFolderFromString(path, true /* temporary */ ); //  Returns: SharedFolder
 
-	var pathSeparator = app.filesystem.getPathSeparator();   // (different Windows or Linux)
-
-	// I Debug script with adding this code (exemple see value of path) : 
- 	//  messageDlg(_(`Debug Data : ${path} << . Verifier.`), 'Error', ['btnOK'], {defaultButton: 'btnOK'}, undefined);	
-	// je n'ai pas compris comment debogguer avec le code :   ODS(' TOTAL count: ' + content.count);  !
- 
 	// recupère le choix de voir les sous-repertoires
     var recurs = false;
     recurs = qid('chbIconCheckbox').controlClass.checked;
 	
-	//  https://www.ventismedia.com/mantis/view.php?id=19093 
-	//     Added in 5.0.4.2650
 	//  récupère la liste des fichiers  puis filtrés par svg
 	var list =  folder.getFileList( recurs ).filterByInfix('.svg');
    
@@ -40,29 +32,6 @@ function getSVGlist(path) {
 	// lecture de la liste : 
 	list.whenLoaded().then(() => { 
 		qid('nbreIcon').controlClass.value = list.count;
-		// messageDlg(_(`Debug Data : ${path} nbre= ${list.count} Verifier.`),  'Error', ['btnOK'], {defaultButton: 'btnOK'},  undefined);		 
-
-		// lock for read list 
-		list.locked(() => {
-  
-		// use for nothing ! not need today !
-  
-		var retval = new Array();    
-		//   var retList = app.utils.createSharedList();
-		
-		for (var i = 0; i < list.count; i++) {
-	 		       var track = list.getValue(i);  //repertoire/fname.svg
-				   var fname = track.split('\\').pop(); //   fname.svg
-				   var ficon = fname.split('.')[0];   //fname
-				   var fext = fname.split('.')[1]; // .svg
-			           //
-                   retval.push({
-									retname: fname,
-									reticon: ficon
-							  });   //end push
-
-                  };			// end for		
-		});  // end locked
 	});  //end when load
 					 
     return list;
@@ -74,7 +43,6 @@ function choix1Controles() {
 	qid('edtIconDir').controlClass.disabled = true;   // chemin des icones desactivé
     qid('btnIconDir').controlClass.disabled = true;  // bouton Parcourir  desactivé
 	qid('btnIconEdit').controlClass.disabled = true; // bouton Inkscape   desactivé = icones defaut non editables
-  //qid('btnIconDir').setAttribute('data-disabled', '1'); marche sur classe = button
     qid('btnIconCopy').controlClass.disabled = false;  // bouton Copy to skin activé
     skinzipControles()
 };
@@ -109,11 +77,9 @@ function skinzipControles() {
 	};
 };
 
-function chargerGridView(path,debug) {
+function chargerGridView(path) {
   // charger la GridView quand on change le choix  
   
-	// messageDlg(_(` chargerGridView ${path} -- ${debug}} . Verifier.`), 'Error', ['btnOK'], {defaultButton: 'btnOK'}, undefined);		
-   
 	var LV = qid('lvIconsList');
     LV.controlClass.showHeader = true;
     LV.controlClass.isSortable = false;
@@ -146,28 +112,6 @@ function chargerGridView(path,debug) {
         }
     });
 
-// exemple colonnes avec des Checkbox : 
-// exple C:\Program Files (x86)\MediaMonkey 5\dialogs\dlgOptions\pnl_Hotkeys.js
-/*
-    columns.push({
-        order: 2,
-        width: 10,
-        title: _('Copy'),
-        setupCell: GridView.prototype.cellSetups.setupCheckbox,
-        bindData: function (div, item, index) {
-            div.check.controlClass.checked = false; //item
-            div.check.controlClass.itemIndex = index;
-        }
-    });	  
-*/
-/*	columns.push({
-        order: 3,
-        width: 20,
-        setupCell: GridView.prototype.cellSetups.setupRadio,
-        bindData: GridView.prototype.defaultBinds.bindCheckboxCell
-    });	
-*/
-
    LV.controlClass.setColumns(columns);				// ecris les colonnes
    LV.controlClass.dataSource = getSVGlist(path);  	// recup les données a lister
    LV.controlClass.setFocusedAndSelectedIndex(0);  	// selectionne la 1ere ligne
@@ -175,19 +119,41 @@ function chargerGridView(path,debug) {
 
 };
 
+function getMediaMonkeyIconFolder() {
+	var fs = app.filesystem;
+
+	if (typeof fs.getIconsFolder === 'function') {
+		var iconsFolder = fs.getIconsFolder();
+		if (iconsFolder) {
+			return iconsFolder.replace(/[\\/]+$/, '');
+		}
+	}
+
+	var applicationPath = fs.getApplicationPath();
+	var pathSeparator = fs.getPathSeparator();
+	var normalizedSeparator = applicationPath.indexOf('\\') >= 0 ? '\\' : pathSeparator;
+	var lastSeparator = Math.max(applicationPath.lastIndexOf('\\'), applicationPath.lastIndexOf('/'));
+	var applicationFolder = lastSeparator >= 0
+		? applicationPath.substring(0, lastSeparator)
+		: '';
+
+	return applicationFolder
+		? applicationFolder + normalizedSeparator + 'skin' + normalizedSeparator + 'icon'
+		: '';
+};
+
 // -----------------------------------------------------------------------
 // AU CHARGEMENT DE LA PAGE
 // -----------------------------------------------------------------------
 optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
+	var defaultIconPath = getMediaMonkeyIconFolder();
+
     this.state = app.getValue('_optionsIconScript', {
         checkboxChecked: false,
-		IconDir : 'C:\\Program Files (x86)\\MediaMonkey 5\\skin\\icon',
+		IconDir : defaultIconPath,
 		SkinIcons:   false,
 		CustomIcons: false
     });
-    //var editBtn = qid('btnIconEdit');
-    //var exploreBtn = qid('btnIconExplore');
-    //var downloadLnk = qid('aDownloadMoreIcons');
 	var LV = qid('lvIconsList');
 	var pathSeparator = app.filesystem.getPathSeparator();
 	
@@ -199,32 +165,19 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 
 	let SkinAktivId = "";
 	SkinAktivId = (app.currentSkin().id);
+	//qid('rbSkinIcons').innerText = _('Skin') + ' "' + SkinAktivId + '" ' + _('icons');
 	   
 	let SkinAktivPath = "";	   
 	    SkinAktivPath = (app.currentSkin().path);  //  skin or Skins ; exemple :  C:\Program Files (x86)\MediaMonkey 5\Skins\SkinActiv
-
-     //retrieve MM5 directory. Something more easy ?? 
-	 var MM5Path ="";      // directory of install MM5  ; by default on Window : C:\Program Files (x86)\MediaMonkey 5
-	 var isZipped = SkinAktivPath.lastIndexOf('.zip');      					// position of ".zip" in skin path
-	 var lastSlash = SkinAktivPath.lastIndexOf('skin');      					// position of "skin" in skin path
-	 if (lastSlash == -1 ) {lastSlash = SkinAktivPath.lastIndexOf('Skin')}; 	// if not found : position of "Skin" in skin path
-	 if (lastSlash == -1 ) {MM5Path = 'C:\\Program Files (x86)\\MediaMonkey 5'}	// if not found : by default on Window
-	    else {MM5Path = SkinAktivPath.substring(0,lastSlash -1 )} ;  			// path witout the last slash
 
 	 var isZipped = SkinAktivPath.lastIndexOf('.zip');      					// position of ".zip" in skin path
 	 if (isZipped == -1 ) {                                                     // on n'est pas sur zipped
 	 }
 	 else 
-	 {messageDlg(_(`Skin ${SkinAktivId} zipped. This addon don't work completely on this skin.`), 'Warning', ['btnOK'], {defaultButton: 'btnOK'}, undefined); 
+	 {messageDlg(_(`Skin "${SkinAktivId}" zipped. This addon don't work completely on this skin.`), 'Warning', ['btnOK'], {defaultButton: 'btnOK'}, undefined); 
       this.state.SkinIcons = false;   // don't check 2 radiobouton
      };
      var skinIcon = pathSeparator +'skin' + pathSeparator +'icon';				//  "\skin\icon"
-
-	//var defaultIconPath = app.getValue('defaultIconPath', 'C:\\Program Files (x86)\\MediaMonkey 5\\skin\\icon');
-
-	var defaultIconPath = MM5Path + skinIcon ; // = 'C:\\Program Files (x86)\\MediaMonkey 5\\skin\\icon';	  
-
-	// messageDlg(_(` MM5PATH = ${defaultIconPath}  . Verifier.`), 'Error', ['btnOK'], {defaultButton: 'btnOK'}, undefined);
 
     // ici on recupere le dossier des icones à parcourir	
     var DirForList = defaultIconPath ;
@@ -243,7 +196,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
      }   ;     
 	 var dirsave =  this.state.IconDir;
 
- 	var legend = _('MediaMonkey 5 use vectorials icons ; format svg.') + '\n\n' +
+ 	var legend = _('MediaMonkey use vectorials icons ; format svg.') + '\n\n' +
 	 _('Double click to see greater.')  + '\n' +
 	 _('Use Copy button to copy to current skin.')  + '\n' +
 	 _('Use Explorer button to open directory.')  + '\n' +
@@ -259,7 +212,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 	 if   (qid('rbDefaultIcons').controlClass.checked) 
 	 { 	qid('edtIconDir').controlClass.value = defaultIconPath; 
 		DirForList = defaultIconPath;
- 		chargerGridView(DirForList, 'ini1');
+ 		chargerGridView(DirForList);
 		choix1Controles();
   	};
 	
@@ -268,7 +221,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 	{qid('rbSkinIcons').controlClass.checked = true;
 	    qid('edtIconDir').controlClass.value =  dir_out;
         DirForList = dir_out;
- 		chargerGridView(DirForList, 'ini2');
+ 		chargerGridView(DirForList);
 	    choix2Controles();
 			} ;
 	
@@ -278,7 +231,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 	     qid('edtIconDir').controlClass.value = this.state.IconDir;
          DirForList = this.state.IconDir;
 		 //DirForList = dirsave;
- 		 chargerGridView(DirForList, 'ini3');
+ 		 chargerGridView(DirForList);
 		 choix3Controles();
 		 }  ;
 
@@ -286,7 +239,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
     localListen(qid('rbDefaultIcons'), 'click', function () {	
 		    qid('edtIconDir').controlClass.value = defaultIconPath; 
              DirForList  = defaultIconPath; 
-		 	chargerGridView(DirForList, 'clic1');
+		 	chargerGridView(DirForList);
 		    choix1Controles();
 
  	 }); 
@@ -295,7 +248,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 	 localListen(qid('rbSkinIcons'), 'click', function () {	
 	      qid('edtIconDir').controlClass.value =  dir_out;
           DirForList = qid('edtIconDir').controlClass.value; 
-		  chargerGridView(DirForList, 'clic2');
+		  chargerGridView(DirForList);
 		  choix2Controles();
 	}); 
 	 
@@ -312,7 +265,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
 	         DirForList = dirsave;
 	        qid('edtIconDir').controlClass.value = DirForList ;  // this.state.IconDir;
 	        }	; 
-		  chargerGridView(DirForList, 'clic3');
+		  chargerGridView(DirForList);
 		  choix3Controles();
  	 });
 	
@@ -328,7 +281,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
                 qid('edtIconDir').controlClass.value = path;
  				        DirForList = path; 
  						 pathParcour = true;
- 				 		chargerGridView(DirForList, 'parcour');
+ 				 		chargerGridView(DirForList);
             }
         });		 
     });  // clic parcourir
@@ -414,11 +367,11 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
     }); 
 	
 	
-	// lien "Telecharger plus d'icones"
+	// lien "Telecharger plus d'icones"	vers  https://fonts.google.com/icons ald https://iconmonstr.com/
     window.localListen(qid('aDownloadMoreIcons'), 'click', function () {
-        window.uitools.openWeb('https://iconmonstr.com/');
+        window.uitools.openWeb('https://fonts.google.com/icons/');
     });   
-	
+
 	// bouton chk  dossier recursif
     qid('chbIconCheckbox').controlClass.checked = this.state.checkboxChecked;
     var recursLegend = _('Display folder content recursively');
@@ -427,7 +380,7 @@ optionPanels.pnl_Layouts.subPanels.pnl_IconSheet.load = function (sett) {
     // si on clique dessus Repertoire recursif : reecrit lignes
 	 localListen(qid('chbIconCheckbox'), 'click', function () {	
           DirForList = qid('edtIconDir').controlClass.value; 
-		  chargerGridView(DirForList, 'recurs');
+		  chargerGridView(DirForList);
 	}); 
 
 	// on clique sur Copier  : 

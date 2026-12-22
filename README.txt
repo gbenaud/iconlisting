@@ -55,3 +55,5 @@ version 1.0.0 +1   11/07/2022
 - Add control when Activ Skin is zipped (ex: C:\Program Files (x86)\MediaMonkey 5\skins\Skinzipped.zip) 
   because addon don't work completely with ! 
 ------------------------------------------------------------------------------------------------
+version 1.1.0    22/12/2026
+- clean code
