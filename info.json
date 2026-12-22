@@ -1,0 +1,11 @@
+{
+    "title": "Icons Listing and Manage",
+    "id": "iconListing",
+    "icon": "view",
+    "description": "List icons used by MediaMonkey. Manage icons : display, copy , launch edit program (Inkscape).",
+    "type": "general",
+    "author": "GB63",
+    "version": "1.0.0",
+    "minAppVersion": "5.0.4",
+    "config": "config.js"
+}

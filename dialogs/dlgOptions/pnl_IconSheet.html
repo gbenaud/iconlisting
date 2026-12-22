@@ -1,0 +1,64 @@
+<!-- 'This file is part of MediaMonkey licensed for use under the Ventis Media End User License Agreement, and for the creation of derivative works under the less restrictive Ventis Limited Reciprocal License. See: https://www.mediamonkey.com/sw/mmw/5/Ventis_limited_reciprocal_license.txt' -->
+
+<div>
+
+  <fieldset>
+    <legend>File list</legend>
+    <div class="uiRow">
+        <div data-id="rbDefaultIcons" data-control-class="Checkbox" data-init-params="{type: 'radio', value: 'DefaultChoice', name: 'Icons0'}">Default icons</div>
+    </div>
+    <div class="uiRow">
+        <div data-id="rbSkinIcons" data-control-class="Checkbox" data-init-params="{type: 'radio', value: 'SkinChoice', name: 'Icons0'}">Skin icons</div>
+    </div>
+    <div class="uiRow">
+        <div data-id="rbCustomIcons" data-control-class="Checkbox" data-init-params="{type: 'radio', value: 'CustomChoice', name: 'Icons0'}">Custom icons</div>
+    </div>
+
+<!-- inspire de  :	C:\Program Files (x86)\MediaMonkey 5\dialogs\dlgOptions\pnl_Streaming.html -->
+    <div class="hSeparator"></div>
+
+    <div class="flex row uiRow">
+        <label>Folder</label>
+        <div data-id="edtIconDir" class="fill" data-control-class="Edit"></div>
+        <div  data-id="btnIconDir" data-control-class="Button"  data-localize>Browse</div>
+    </div>
+
+    <div class="hSeparator"></div>
+
+    <table> 
+       <tr>
+	     <td>
+		    <div data-id="chbIconCheckbox" data-control-class="Checkbox" data-no-localize>Subdirectories</div>
+	     </td>
+	     <td>
+		     <label>Total Files</label>
+ 	     </td>
+	     <td>
+            <div data-id="nbreIcon"  data-control-class="Edit"></div>
+	     </td>
+	   </tr>
+    </table>
+  </fieldset>
+
+
+<!--inspire de  :  C:\Program Files (x86)\MediaMonkey 5\dialogs\dlgOptions\pnl_InputPlugins.html -->
+  <fieldset>
+	<div class="dynamic flex column" data-help="Player_Plugin_Configuration">
+		<div data-id="inIconsPane" class="flex row fill">
+			<div data-id="lvIconsList" class="fill flex column hSeparatorTiny" data-control-class="GridView"></div>
+			<div data-control-class="Buttons" data-init-params="{orientation: 'vertical', samewidth: true}">
+				<br>
+				<br>
+				<br>
+				<br>
+				<div data-id='btnIconCopy' data-control-class="Button" data-position='opposite'>Copy to skin</div>
+				<div data-id='btnIconExplore' data-control-class="Button" data-position='opposite'>Explorer</div>
+				<div data-id='btnIconEdit' data-control-class="Button" data-position='opposite'>Inkscape</div>
+			</div>
+		</div>
+		<div class="flex row">
+			<span data-id="aDownloadMoreIcons" class="hotlink" data-localize>Download more icons...</span>
+		</div>
+	</div>	
+  </fieldset>
+</div>
